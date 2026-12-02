@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Classic (Pre-2025) Controls
 // @namespace    https://github.com/Gameknight963
-// @version      1.3.1
+// @version      1.3.2
 // @description  Restores the classic player layout and icons using the live DOM, without experiment flags.
 // @match        https://www.youtube.com/*
 // @match        https://www.youtube-nocookie.com/embed/*
@@ -60,13 +60,29 @@
   "pip": "<svg class=\"oldyt-classic-svg\" focusable=\"false\" viewBox=\"0 0 36 36\"><path d=\"M25,17 L17,17 L17,23 L25,23 L25,17 L25,17 Z M29,25 L29,10.98 C29,9.88 28.1,9 27,9 L9,9 C7.9,9 7,9.88 7,10.98 L7,25 C7,26.1 7.9,27 9,27 L27,27 C28.1,27 29,26.1 29,25 L29,25 Z M27,25.02 L9,25.02 L9,10.97 L27,10.97 L27,25.02 L27,25.02 Z\" fill=\"#fff\"></path></svg>",
   "remote": "<svg class=\"oldyt-classic-svg\" focusable=\"false\" viewBox=\"0 0 36 36\"><path d=\"M27,9 L9,9 C7.9,9 7,9.9 7,11 L7,14 L9,14 L9,11 L27,11 L27,25 L20,25 L20,27 L27,27 C28.1,27 29,26.1 29,25 L29,11 C29,9.9 28.1,9 27,9 L27,9 Z M7,24 L7,27 L10,27 C10,25.34 8.66,24 7,24 L7,24 Z M7,20 L7,22 C9.76,22 12,24.24 12,27 L14,27 C14,23.13 10.87,20 7,20 L7,20 Z M7,16 L7,18 C11.97,18 16,22.03 16,27 L18,27 C18,20.92 13.07,16 7,16 L7,16 Z\" fill=\"#fff\"></path></svg>",
   "fullscreen": "<svg class=\"oldyt-classic-svg\" focusable=\"false\" viewBox=\"0 0 36 36\"><g><path d=\"m 10,16 2,0 0,-4 4,0 0,-2 L 10,10 l 0,6 0,0 z\"></path></g><g><path d=\"m 20,10 0,2 4,0 0,4 2,0 L 26,10 l -6,0 0,0 z\"></path></g><g><path d=\"m 24,24 -4,0 0,2 L 26,26 l 0,-6 -2,0 0,4 0,0 z\"></path></g><g><path d=\"M 12,20 10,20 10,26 l 6,0 0,-2 -4,0 0,-4 0,0 z\"></path></g></svg>",
-  "pause": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M12 10h4v16h-4z M20 10h4v16h-4z\"/></svg>",
+  "pause": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M 12,26 16,26 16,10 12,10 z M 21,26 25,26 25,10 21,10 z\"/></svg>",
   "volume": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M8,21 L12,21 L17,26 L17,10 L12,15 L8,15 L8,21 Z M19,14 L19,22 C20.48,21.32 21.5,19.77 21.5,18 C21.5,16.26 20.48,14.74 19,14 ZM19,11.29 C21.89,12.15 24,14.83 24,18 C24,21.17 21.89,23.85 19,24.71 L19,26.77 C23.01,25.86 26,22.28 26,18 C26,13.72 23.01,10.14 19,9.23 L19,11.29 Z\"/></svg>",
-  "muted": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M8 15h4l5-5v16l-5-5H8z M21 13l3 3 3-3 2 2-3 3 3 3-2 2-3-3-3 3-2-2 3-3-3-3z\"/></svg>",
-  "replay": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M18 9V5l-6 6 6 6v-4a7 7 0 1 1-7 7H7a11 11 0 1 0 11-11z\"/></svg>",
+  "muted": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"m 21.48,17.98 c 0,-1.77 -1.02,-3.29 -2.5,-4.03 v 2.21 l 2.45,2.45 c .03,-0.2 .05,-0.41 .05,-0.63 z m 2.5,0 c 0,.94 -0.2,1.82 -0.54,2.64 l 1.51,1.51 c .66,-1.24 1.03,-2.65 1.03,-4.15 0,-4.28 -2.99,-7.86 -7,-8.76 v 2.05 c 2.89,.86 5,3.54 5,6.71 z M 9.25,8.98 l -1.27,1.26 4.72,4.73 H 7.98 v 6 H 11.98 l 5,5 v -6.73 l 4.25,4.25 c -0.67,.52 -1.42,.93 -2.25,1.18 v 2.06 c 1.38,-0.31 2.63,-0.95 3.69,-1.81 l 2.04,2.05 1.27,-1.27 -9,-9 -7.72,-7.72 z m 7.72,.99 -2.09,2.08 2.09,2.09 V 9.98 z\"/></svg>",
+  "replay": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M 18,11 V 7 l -5,5 5,5 v -4 c 3.3,0 6,2.7 6,6 0,3.3 -2.7,6 -6,6 -3.3,0 -6,-2.7 -6,-6 h -2 c 0,4.4 3.6,8 8,8 4.4,0 8,-3.6 8,-8 0,-4.4 -3.6,-8 -8,-8 z\"/></svg>",
   "exitFullscreen": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M10 14h4v-4h2v6h-6z M20 10h2v4h4v2h-6z M26 22h-4v4h-2v-6h6z M16 26h-2v-4h-4v-2h6z\"/></svg>",
-  "speed": "<svg fill=\"currentColor\" height=\"100%\" viewBox=\"0 0 36 36\" width=\"100%\"><path d=\"M 10.00 13.37 v 9.24 c .00 1.12 1.15 1.76 1.98 1.11 L 18.33 18.66 v 3.95 c .00 1.12 1.15 1.77 1.98 1.11 L 27.50 18.00 l -7.18 -5.73 C 19.49 11.60 18.33 12.25 18.33 13.37 v 3.95 l -6.34 -5.06 C 11.15 11.60 10.00 12.25 10.00 13.37 Z\"></path></svg>"
+  "speed": "<svg class=\"oldyt-classic-svg\" fill=\"currentColor\" height=\"100%\" viewBox=\"0 0 36 36\" width=\"100%\"><path d=\"M 10.00 13.37 v 9.24 c .00 1.12 1.15 1.76 1.98 1.11 L 18.33 18.66 v 3.95 c .00 1.12 1.15 1.77 1.98 1.11 L 27.50 18.00 l -7.18 -5.73 C 19.49 11.60 18.33 12.25 18.33 13.37 v 3.95 l -6.34 -5.06 C 11.15 11.60 10.00 12.25 10.00 13.37 Z\"></path></svg>",
+  "stop": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M 12,25 19,25 19,11 12,11 z M 19,25 26,25 26,11 19,11 z\"/></svg>",
+  "volumeLow": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M8,21 L12,21 L17,26 L17,10 L12,15 L8,15 L8,21 Z M19,14 L19,22 C20.48,21.32 21.5,19.77 21.5,18 C21.5,16.26 20.48,14.74 19,14 Z\"/></svg>",
+  "slow": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M 26.00 13.37 c .00 -1.12 -1.15 -1.77 -1.98 -1.11 L 17.66 17.33 V 13.37 c .00 -1.12 -1.15 -1.77 -1.98 -1.11 L 8.50 18.00 l 7.18 5.73 c .82 .65 1.98 .01 1.98 -1.11 v -3.96 l 6.34 5.06 c .82 .66 1.98 .01 1.98 -1.10 V 13.37 Z\"/></svg>",
+  "subtitlesLines": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M11,11 C9.9,11 9,11.9 9,13 L9,23 C9,24.1 9.9,25 11,25 L25,25 C26.1,25 27,24.1 27,23 L27,13 C27,11.9 26.1,11 25,11 L11,11 Z M11,17 L14,17 L14,19 L11,19 L11,17 L11,17 Z M20,23 L11,23 L11,21 L20,21 L20,23 L20,23 Z M25,23 L22,23 L22,21 L25,21 L25,23 L25,23 Z M25,19 L16,19 L16,17 L25,17 L25,19 L25,19 Z\"/></svg>"
 };
+  // Known native feedback shapes from the supplied player, plus the classic assets.
+  const feedbackShapeKey = paths => paths.map(path => path.replace(/[\s,]+/g, '')).join('|');
+  const FEEDBACK_SHAPES = new Map([
+    ["M178.6L10.894.99C9.394.117.55.197.56.93C7.56.937.56.937.56.93L7.529.06C7.530.89.3931.8810.8931C10.893110.893110.8931L1727.4C1727.41727.41727.4C1727.41727.41727.4L178.6C178.6178.6178.6C178.6178.6178.6ZM178.6L178.6C178.6178.6178.6C178.6178.6178.6V27.4C1727.41727.41727.4C1727.41727.41727.4L3318C331833183318C331833183318V18L178.6C178.6178.6178.6C178.6178.6178.6Z", "play"],
+    ["M12.754.5L9.754.5C9.154.58.584.738.155.15C7.735.587.56.157.56.75L7.529.25C7.529.847.7330.418.1530.84C8.5831.269.1531.59.7531.5L12.7531.5C13.3431.513.9131.2614.3430.84C14.7630.411529.841529.25L156.75C156.1514.765.5814.345.15C13.914.7313.344.512.754.5ZM26.254.5L23.254.5C22.654.522.084.7321.655.15C21.235.58216.15216.75V29.25C2129.8421.2330.4121.6530.84C22.0831.2622.6531.523.2531.5L26.2531.5C26.8431.527.4131.2627.8430.84C28.2630.4128.529.8428.529.25V6.75L28.56.75C28.56.1528.265.5827.845.15C27.414.7326.844.526.254.5Z", "pause"],
+    ["M186L96C8.2067.446.316.876.87C6.317.4468.2069L627C627.796.3128.556.8729.12C7.4429.688.2030930L1830C183018301830C183018301830L186C183018301830C183018301830ZM276L186C186186186C186186186V30C183018301830C183018301830L2730C27.793028.5529.6829.1229.12C29.6828.553027.793027V9L309C308.2029.687.4429.126.87C28.556.3127.796276Z", "stop"],
+    ["M21.203.01L213H3L2.793.01C2.303.061.843.291.513.65C1.184.02.994.5015V19L1.0119.20C1.0519.661.2620.081.5820.41C1.9120.732.3320.942.7920.99L321H21L21.2020.98C21.6620.9422.0820.7322.4120.41C22.7320.0822.9419.6622.9919.20L2319V5C23.004.5022.814.0222.483.65C22.153.2921.693.0621.203.01ZM319V5H21V19H3ZM6.978.34C6.428.645.969.095.649.63L5.509.87C5.1610.534.9911.26512L5.0012.27C5.0412.925.2113.555.5014.12L5.6414.36C5.9614.906.4215.356.9715.65L7.2115.77C7.7916.018.4316.069.0315.91L9.2915.83C9.8815.6110.3915.2310.7714.73C10.9314.5311.0014.2710.9714.02C10.9413.7710.8213.5310.6313.37C10.4413.2010.1913.119.9313.12C9.6813.139.4413.249.2613.43L9.1913.50C9.0513.708.8513.858.6213.94L8.5413.97C8.3514.028.1614.007.9913.92L7.9113.88C7.6713.757.4813.567.3513.32L7.2813.20C7.1112.887.0212.527.0012.16L712C6.9911.587.0911.167.2810.79L7.3510.67C7.4810.437.6710.247.9110.11C8.1010.008.329.978.5410.02L8.6210.05C8.8110.128.9810.249.1110.39L9.1910.49L9.2610.57C9.4310.749.6610.859.9110.87C10.1510.8910.4010.8110.5910.66C10.7910.5110.9210.2910.9610.05C11.019.8010.969.5510.839.34L10.779.26L10.609.05C10.248.659.798.359.298.16L9.038.08C8.347.917.608.006.978.34ZM14.978.34C14.428.6413.969.0913.649.63L13.509.87C13.1610.5312.9911.261312L13.0012.27C13.0412.9213.2113.5513.5014.12L13.6414.36C13.9614.9014.4215.3514.9715.65L15.2115.77C15.7916.0116.4316.0617.0315.91L17.2915.83C17.8815.6118.3915.2318.7714.73C18.9314.5319.0014.2718.9714.02C18.9413.7718.8213.5318.6313.37C18.4413.2018.1913.1117.9313.12C17.6813.1317.4413.2417.2613.43L17.1913.50C17.0513.7016.8513.8516.6213.94L16.5413.97C16.3514.0216.1614.0015.9913.92L15.9113.88C15.6713.7515.4813.5615.3513.32L15.2813.20C15.1112.8815.0212.5215.0012.16L1512C14.9911.5815.0911.1615.2810.79L15.3510.67C15.4810.4315.6710.2415.9110.11C16.1010.0016.329.9716.5410.02L16.6210.05C16.8110.1216.9810.2417.1110.39L17.1910.49L17.2610.57C17.4310.7417.6610.8517.9110.87C18.1510.8918.4010.8118.5910.66C18.7910.5118.9210.2918.9610.05C19.019.8018.969.5518.839.34L18.779.26L18.609.05C18.248.6517.798.3517.298.16L17.038.08C16.347.9115.608.0014.978.34Z", "subtitles"],
+    ["M21.203.01L213H3L2.793.01C2.303.061.843.291.513.65C1.184.02.994.5015V19L1.0119.20C1.0519.661.2620.081.5820.41C1.9120.732.3320.942.7920.99L321H21L21.2020.98C21.6620.9422.0820.7322.4120.41C22.7320.0822.9419.6622.9919.20L2319V5C23.004.5022.814.0222.483.65C22.153.2921.693.0621.203.01ZM319V5H21V19H3ZM811H6C5.73115.4811.105.2911.29C5.1011.48511.73512C512.265.1012.515.2912.70C5.4812.895.7313613H8C8.26138.5112.898.7012.70C8.8912.51912.26912C911.738.8911.488.7011.29C8.5111.108.2611811ZM1811H12C11.731111.4811.1011.2911.29C11.1011.481111.731112C1112.2611.1012.5111.2912.70C11.4812.8911.73131213H18C18.261318.5112.8918.7012.70C18.8912.511912.261912C1911.7318.8911.4818.7011.29C18.5111.1018.26111811ZM1815H16C15.731515.4815.1015.2915.29C15.1015.481515.731516C1516.2615.1016.5115.2916.70C15.4816.8915.73171617H18C18.261718.5116.8918.7016.70C18.8916.511916.261916C1915.7318.8915.4818.7015.29C18.5115.1018.26151815ZM1215H6C5.73155.4815.105.2915.29C5.1015.48515.73516C516.265.1016.515.2916.70C5.4816.895.7317617H12C12.261712.5116.8912.7016.70C12.8916.511316.261316C1315.7312.8915.4812.7015.29C12.5115.1012.26151215Z", "subtitlesLines"],
+  ]);
+  for (const key of ["play", "pause", "stop", "prev", "next", "replay", "muted", "volumeLow", "volume", "speed", "slow", "subtitles", "subtitlesLines"]) {
+    FEEDBACK_SHAPES.set(feedbackShapeKey([...ICONS[key].matchAll(/\bd="([^"]+)"/g)].map(match => match[1])), key);
+  }
   const css = `
     .html5-video-player[data-oldyt-dom] { --oldyt-height:48px; --oldyt-button:48px; --oldyt-icon:44px; --oldyt-play:46px; --oldyt-mute-icon:36px; }
     .html5-video-player[data-oldyt-dom].ytp-big-mode { --oldyt-height:54px; --oldyt-button:54px; --oldyt-icon:50px; --oldyt-play:69px; --oldyt-mute-icon:42px; }
@@ -300,6 +316,9 @@
       }
       .html5-video-player[data-oldyt-seekbar] .ytp-scrubber-container:not(.ytp-decorated-scrubber-container) {
         top:calc((var(--oldyt-track-height) - var(--oldyt-dot)) / 2)!important;left:calc(var(--oldyt-dot) / -2)!important;
+      }
+      .html5-video-player[data-oldyt-seekbar] .ytp-scrubber-container {
+        transition:none!important;--unified-seek-scrubber-transition-duration-s:0s!important;
       }
       .html5-video-player[data-oldyt-seekbar] .ytp-scrubber-container:not(.ytp-decorated-scrubber-container) .ytp-scrubber-button {
         width:var(--oldyt-dot)!important;height:var(--oldyt-dot)!important;border-radius:50%!important;
@@ -616,20 +635,26 @@
         const target = bezel.querySelector('.ytp-bezel-icon');
         const native = target?.querySelector(':scope > svg');
         if (!native) continue;
-        const path = native.querySelector('path')?.getAttribute('d') || '';
+        const paths = [...native.querySelectorAll('path')].filter(path => !path.closest('defs')).map(path => path.getAttribute('d') || '');
         const label = (bezel.getAttribute('aria-label') || '').toLowerCase();
-        // Shape checks cover supplied SVGs without relying on the UI language.
-        let key = /12\.75\s+4\.5|M\s*12,26\s+16,26/.test(path) ? 'pause' :
-          /17\s+8\.6|M\s*12,26\s+18\.5,22/.test(path) ? 'play' : null;
+        // The popup's volume SVGs have no speaker class. Prefer exact shape matches,
+        // then the native feedback labels (not the separate video mute state).
+        let key = FEEDBACK_SHAPES.get(feedbackShapeKey(paths));
+        const volumeLabel = label.match(/^(\d+(?:\.\d+)?)volume$/);
+        if (!key && label === 'muted') key = 'muted';
+        if (!key && volumeLabel) key = Number(volumeLabel[1]) === 0 ? 'muted' : 'volume';
         if (!key && (native.matches('.ytp-subtitles-button-icon') || native.querySelector('.ytp-subtitles-button-icon') || /subtitles|closed captions/.test(label))) key = 'subtitles';
         if (!key && /^(play|pause|replay)$/.test(label)) key = label;
+        if (!key && label === 'stop playback') key = 'stop';
+        if (!key && label === 'previous') key = 'prev';
+        if (!key && label === 'next') key = 'next';
         if (!key && native.querySelector('.ytp-svg-volume-animation-speaker')) {
           const video = player.querySelector('video');
           key = video?.muted || video?.volume === 0 ? 'muted' : 'volume';
         }
         if (key) setIcon(target, key);
         else if (target.hasAttribute('data-oldyt-icon')) {
-          // Unknown feedback (e.g. speed): keep the native icon visible.
+          // Unknown feedback (e.g. a new copy/share confirmation): retain its native icon.
           target.removeAttribute('data-oldyt-icon');
           target.querySelector(':scope > .oldyt-classic-icon')?.remove();
         }
@@ -738,13 +763,20 @@
     if (prev && play && prev.nextElementSibling !== play) left.insertBefore(prev, play);
 
     if (!CONFIG.classicControlIcons) return;
-    const video = player.querySelector('video');
+    const video = player.querySelector('video.html5-main-video') || player.querySelector('video');
     const playing = video ? !video.paused && !video.ended : player.classList.contains('playing-mode');
     setIcon(play, player.classList.contains('ended-mode') ? 'replay' : playing ? 'pause' : 'play');
-    const muted = video ? video.muted || video.volume === 0 :
-      bottom.querySelector('.ytp-volume-panel')?.getAttribute('aria-valuenow') === '0';
+    // YouTube's displayed volume may differ from the media element's internal gain.
+    // Use its accessible slider value for the button's low/high-volume state.
+    const slider = bottom.querySelector('.ytp-volume-panel[aria-valuenow], .ytp-volume-popover [role=slider][aria-valuenow]');
+    const value = slider ? Number(slider.getAttribute('aria-valuenow')) : NaN;
+    const min = Number(slider?.getAttribute('aria-valuemin') ?? 0);
+    const max = Number(slider?.getAttribute('aria-valuemax') ?? 100);
+    const volume = Number.isFinite(value) && max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : video?.volume ?? 1;
+    const muted = Boolean(video?.muted) || volume === 0;
     // New DOM: the clickable button is INSIDE .ytp-mute-button.
-    setIcon(bottom.querySelector('button.ytp-mute-button, .ytp-mute-button button'), muted ? 'muted' : 'volume');
+    setIcon(bottom.querySelector('button.ytp-mute-button, .ytp-mute-button button'),
+      muted ? 'muted' : volume <= 0.5 ? 'volumeLow' : 'volume');
     for (const key of ['prev', 'next', 'subtitles', 'settings', 'size', 'pip', 'remote', 'miniplayer']) {
       setIcon(bottom.querySelector(`.ytp-${key}-button`), key);
     }

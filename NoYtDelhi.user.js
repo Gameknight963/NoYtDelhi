@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Classic (Pre-2025) Controls
 // @namespace    https://github.com/Gameknight963
-// @version      1.3.0
+// @version      1.3.1
 // @description  Restores the classic player layout and icons using the live DOM, without experiment flags.
 // @match        https://www.youtube.com/*
 // @match        https://www.youtube-nocookie.com/embed/*
@@ -18,7 +18,10 @@
     classicControlIcons: true, // Requires restoreControls
     redProgress: true,
     classicSeekbar: true, // Thin track and classic scrubber/hover styling.
+    classicHeatmap: true, // Classic flat, translucent "most replayed" graph.
     classicSeekPreview: true, // Smaller thumbnail with plain text underneath.
+    classicTooltips: true, // Classic control-button hover labels and shortcut text.
+    hideFullscreenActions: true, // Hide the like/comment/share row above the controls.
     classicAutoplay: true,
     classicBottomGradient: true, // Dark fade from the bottom of controls
     classicPlaybackFeedback: true, // The thing which appears when you click the screen
@@ -30,6 +33,8 @@
 
   // Optional visual tuning. Usually these can be left alone.
   const ADVANCED = Object.freeze({
+    fullscreenIconScale: 1.08, // Small optical size adjustment; stays centered in its button.
+    heatmapHeight: 40, // Large-player mode uses 1.5 times this height.
     seekbarIdleHeight: 3,
     seekbarHoverHeight: 5,
     seekbarChapterHoverScale: 1.8, // Extra expansion for the chapter under the pointer.
@@ -59,7 +64,8 @@
   "volume": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M8,21 L12,21 L17,26 L17,10 L12,15 L8,15 L8,21 Z M19,14 L19,22 C20.48,21.32 21.5,19.77 21.5,18 C21.5,16.26 20.48,14.74 19,14 ZM19,11.29 C21.89,12.15 24,14.83 24,18 C24,21.17 21.89,23.85 19,24.71 L19,26.77 C23.01,25.86 26,22.28 26,18 C26,13.72 23.01,10.14 19,9.23 L19,11.29 Z\"/></svg>",
   "muted": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M8 15h4l5-5v16l-5-5H8z M21 13l3 3 3-3 2 2-3 3 3 3-2 2-3-3-3 3-2-2 3-3-3-3z\"/></svg>",
   "replay": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M18 9V5l-6 6 6 6v-4a7 7 0 1 1-7 7H7a11 11 0 1 0 11-11z\"/></svg>",
-  "exitFullscreen": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M14 8v6H8v3h9V8z M22 8v9h9v-3h-6V8z M8 22v3h6v6h3v-9z M22 22v9h3v-6h6v-3z\"/></svg>"
+  "exitFullscreen": "<svg class=\"oldyt-classic-svg\" viewBox=\"0 0 36 36\" focusable=\"false\"><path fill=\"#fff\" d=\"M10 14h4v-4h2v6h-6z M20 10h2v4h4v2h-6z M26 22h-4v4h-2v-6h6z M16 26h-2v-4h-4v-2h6z\"/></svg>",
+  "speed": "<svg fill=\"currentColor\" height=\"100%\" viewBox=\"0 0 36 36\" width=\"100%\"><path d=\"M 10.00 13.37 v 9.24 c .00 1.12 1.15 1.76 1.98 1.11 L 18.33 18.66 v 3.95 c .00 1.12 1.15 1.77 1.98 1.11 L 27.50 18.00 l -7.18 -5.73 C 19.49 11.60 18.33 12.25 18.33 13.37 v 3.95 l -6.34 -5.06 C 11.15 11.60 10.00 12.25 10.00 13.37 Z\"></path></svg>"
 };
   const css = `
     .html5-video-player[data-oldyt-dom] { --oldyt-height:48px; --oldyt-button:48px; --oldyt-icon:44px; --oldyt-play:46px; --oldyt-mute-icon:36px; }
@@ -250,7 +256,7 @@
   `;
   const style = document.createElement('style');
   style.id = STYLE_ID;
-  style.textContent = configuredControlCSS(css) + feedbackCSS() + seekbarCSS();
+  style.textContent = configuredControlCSS(css) + feedbackCSS() + seekbarCSS() + tooltipCSS() + heatmapCSS();
   (document.head || document.documentElement).append(style);
 
   const players = new Map();
@@ -307,6 +313,7 @@
         top:auto!important;bottom:calc(var(--oldyt-preview-bar-bottom,48px) + 48px)!important;
         padding:2px!important;border-radius:8px!important;background:#fff!important;
         backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+        font-family:inherit!important;font-weight:500!important;
       }
       .html5-video-player[data-oldyt-preview] .ytp-tooltip[data-oldyt-preview-size] .ytp-tooltip-bg {
         width:var(--oldyt-preview-width)!important;height:var(--oldyt-preview-height)!important;
@@ -325,13 +332,93 @@
       }
       .html5-video-player[data-oldyt-preview] .oldyt-preview-caption {
         position:absolute;top:calc(100% + 8px);left:-50%;width:200%;text-align:center;
-        font:500 13px/16px Arial,sans-serif;color:#fff;text-shadow:0 0 4px rgba(0,0,0,.75);
+        font:inherit!important;color:inherit;text-shadow:0 0 4px rgba(0,0,0,.75);
+        letter-spacing:normal!important;
       }
       .html5-video-player[data-oldyt-preview] .oldyt-preview-caption > div {
         overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+        font:inherit!important;letter-spacing:normal!important;font-variant-numeric:normal!important;
       }
       .html5-video-player[data-oldyt-preview] .oldyt-preview-caption > div:empty {display:none;}
     `;
+  }
+  function tooltipCSS() {
+    const fullscreenScale = Math.min(1.5, Math.max(0.75, Number(ADVANCED.fullscreenIconScale) || 1.08));
+    return `
+      .html5-video-player[data-oldyt-controls] .ytp-fullscreen-button .oldyt-classic-svg {
+        display:block!important;flex:0 0 auto!important;transform:none!important;
+        width:calc(var(--oldyt-icon) * ${fullscreenScale})!important;
+        height:calc(var(--oldyt-icon) * ${fullscreenScale})!important;
+      }
+      .html5-video-player[data-oldyt-hide-fullscreen-actions] .ytp-fullscreen-quick-actions {display:none!important;}
+      .html5-video-player[data-oldyt-tooltips] .ytp-tooltip[data-oldyt-button-tooltip] {
+        font-family:inherit!important;font-size:118%!important;font-weight:500!important;line-height:15px!important;
+        background:transparent!important;border:0!important;padding:0!important;
+        backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+      }
+      .html5-video-player[data-oldyt-tooltips].ytp-big-mode .ytp-tooltip[data-oldyt-button-tooltip] {line-height:22px!important;}
+      .html5-video-player[data-oldyt-tooltips] .ytp-tooltip[data-oldyt-button-tooltip] .ytp-tooltip-text-wrapper {
+        font:inherit!important;
+        background:transparent!important;border-radius:3px!important;
+        backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important;
+      }
+      .html5-video-player[data-oldyt-tooltips] .ytp-tooltip[data-oldyt-button-tooltip] .ytp-tooltip-bottom-text {
+        font:inherit!important;
+        display:block!important;padding:5px 9px!important;background:rgba(28,28,28,.9)!important;
+        border-radius:4px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important;
+      }
+      .html5-video-player[data-oldyt-tooltips] .ytp-tooltip[data-oldyt-button-tooltip] .ytp-tooltip-keyboard-shortcut,
+      .html5-video-player[data-oldyt-tooltips] .ytp-tooltip[data-oldyt-button-tooltip] .ytp-tooltip-text {display:none!important;}
+      .html5-video-player[data-oldyt-tooltips] .oldyt-tooltip-label {font:inherit!important;letter-spacing:normal!important;}
+      .html5-video-player[data-oldyt-tooltips] .ytp-tooltip[data-oldyt-button-tooltip].ytp-tooltip-image-enabled .ytp-tooltip-bottom-text {padding-left:34px!important;}
+    `;
+  }
+  function heatmapCSS() {
+    const height = Math.max(10, Number(ADVANCED.heatmapHeight) || 40);
+    return `
+      .html5-video-player[data-oldyt-heatmap] {--oldyt-heatmap-height:${height}px;}
+      .html5-video-player[data-oldyt-heatmap].ytp-big-mode {--oldyt-heatmap-height:${height * 1.5}px;}
+      .html5-video-player[data-oldyt-heatmap] .ytp-heat-map-container {
+        height:var(--oldyt-heatmap-height)!important;bottom:var(--oldyt-track-height,5px)!important;
+        margin-bottom:0!important;pointer-events:none!important;
+        transition:opacity .2s cubic-bezier(0,0,.2,1),bottom .1s cubic-bezier(0,0,.2,1)!important;
+      }
+      .html5-video-player[data-oldyt-heatmap] .ytp-heat-map-chapter svg {
+        height:var(--oldyt-heatmap-height)!important;
+      }
+      /* Restyle the live path itself so replay data, chapters and updates remain native.
+         The original graph used a solid white fill at 40% opacity, without a stroke. */
+      .html5-video-player[data-oldyt-heatmap] .ytp-modern-heat-map {
+        fill:#fff!important;fill-opacity:.4!important;stroke:none!important;stroke-opacity:0!important;filter:none!important;
+      }
+      .html5-video-player[data-oldyt-heatmap] .ytp-heat-map-graph {
+        fill:#fff!important;fill-opacity:.4!important;stroke:none!important;
+      }
+      .html5-video-player[data-oldyt-heatmap] .ytp-heat-map-chapter.ytp-heatmap-hover {
+        bottom:2px!important;transition:bottom .1s cubic-bezier(0,0,.2,1)!important;
+      }
+      .html5-video-player[data-oldyt-heatmap].ytp-big-mode .ytp-heat-map-chapter.ytp-heatmap-hover {bottom:3px!important;}
+    `;
+  }
+  function restoreTooltips(player) {
+    mark(player, 'tooltips', CONFIG.classicTooltips);
+    mark(player, 'hide-fullscreen-actions', CONFIG.hideFullscreenActions);
+    for (const tooltip of player.querySelectorAll('.ytp-tooltip')) {
+      const enabled = CONFIG.classicTooltips && !tooltip.matches('.ytp-preview,.ytp-tooltip-progress-bar-style');
+      mark(tooltip, 'button-tooltip', enabled);
+      let label = tooltip.querySelector('.oldyt-tooltip-label');
+      if (!enabled) { label?.remove(); continue; }
+      const bottom = tooltip.querySelector('.ytp-tooltip-bottom-text');
+      if (!bottom) continue;
+      if (!label) {
+        label = document.createElement('span');label.className = 'oldyt-tooltip-label';label.setAttribute('aria-hidden', 'true');
+        bottom.append(label);
+      }
+      const text = bottom.querySelector('.ytp-tooltip-text')?.textContent || '';
+      const shortcut = bottom.querySelector('.ytp-tooltip-keyboard-shortcut')?.textContent.trim().toLowerCase() || '';
+      const value = shortcut && !text.trim().endsWith(')') ? `${text} (${shortcut})` : text;
+      if (label.textContent !== value) label.textContent = value;
+    }
   }
   function restoreSeekPreview(player) {
     mark(player, 'seekbar', CONFIG.classicSeekbar);
@@ -434,6 +521,19 @@
       .html5-video-player[data-oldyt-unified-feedback].ytp-unified-seek-hide-controls .ytp-chrome-controls {
         opacity:1!important;pointer-events:auto!important;
       }
+      .html5-video-player .oldyt-speed-feedback {
+        position:absolute;top:0;left:0;right:0;z-index:19;text-align:center;pointer-events:none;display:none;
+      }
+      .html5-video-player[data-oldyt-speed-hold] .oldyt-speed-feedback {display:block;}
+      .html5-video-player[data-oldyt-speed-hold] .oldyt-speed-feedback .ytp-speedmaster-user-edu {
+        background:rgba(0,0,0,.6)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+      }
+      .html5-video-player[data-oldyt-speed-hold] .ytp-chrome-bottom,
+      .html5-video-player[data-oldyt-speed-hold] .ytp-gradient-bottom,
+      .html5-video-player[data-oldyt-speed-hold] .ytp-chrome-top,
+      .html5-video-player[data-oldyt-speed-hold] .ytp-chrome-top-buttons {
+        opacity:0!important;pointer-events:none!important;
+      }
       .html5-video-player[data-oldyt-seek=arrows] .ytp-seek-overlay-animation {
         width:${seekSize}px!important;height:${seekSize}px!important;box-sizing:border-box!important;
         border-radius:50%!important;background:rgba(0,0,0,${seekOpacity})!important;
@@ -510,7 +610,6 @@
     mark(player, 'playback', CONFIG.classicPlaybackFeedback);
     mark(player, 'seek', CONFIG.classicSeekFeedback, CONFIG.seekStyle === 'native' ? 'native' : 'arrows');
     mark(player, 'seek-seconds', CONFIG.classicSeekFeedback, CONFIG.showSeekSeconds ? 'on' : 'off');
-    mark(player, 'hide-seekbar-bubble', CONFIG.hideSeekbarBubble);
     restoreUnifiedSeekFeedback(player);
     if (CONFIG.classicPlaybackFeedback) {
       for (const bezel of player.querySelectorAll('.ytp-bezel')) {
@@ -522,6 +621,7 @@
         // Shape checks cover supplied SVGs without relying on the UI language.
         let key = /12\.75\s+4\.5|M\s*12,26\s+16,26/.test(path) ? 'pause' :
           /17\s+8\.6|M\s*12,26\s+18\.5,22/.test(path) ? 'play' : null;
+        if (!key && (native.matches('.ytp-subtitles-button-icon') || native.querySelector('.ytp-subtitles-button-icon') || /subtitles|closed captions/.test(label))) key = 'subtitles';
         if (!key && /^(play|pause|replay)$/.test(label)) key = label;
         if (!key && native.querySelector('.ytp-svg-volume-animation-speaker')) {
           const video = player.querySelector('video');
@@ -565,8 +665,22 @@
     // Read the native bubble instead; do not intercept keys or write video.currentTime.
     const nativeText = player.querySelector('.ytp-unified-seek-text')?.textContent.trim() || '';
     const match = nativeText.match(/^([+\-\u2212])\s*(\d+(?:[.,]\d+)?)$/);
+    const unifiedActive = player.classList.contains('ytp-unified-seek-active');
+    const speed = /^2(?:[.,]0)?\s*[x\u00d7]$/i.test(nativeText);
+    const replaceSpeed = CONFIG.classicPlaybackFeedback && speed && unifiedActive;
+    mark(player, 'hide-seekbar-bubble', Boolean(unifiedActive &&
+      ((CONFIG.hideSeekbarBubble && (match || nativeText === '0')) || replaceSpeed)));
+    mark(player, 'speed-hold', replaceSpeed && !player.classList.contains('ytp-unified-seek-shrinking'));
+    if (replaceSpeed && !player.querySelector(':scope > .oldyt-speed-feedback')) {
+      const feedback = document.createElement('div');
+      feedback.className = 'oldyt-speed-feedback';feedback.setAttribute('aria-hidden', 'true');
+      const pill = document.createElement('div');pill.className = 'ytp-speedmaster-user-edu ytp-speedmaster-has-icon';
+      const label = document.createElement('div');label.className = 'ytp-speedmaster-label';label.textContent = '2x';
+      const icon = document.createElement('div');icon.className = 'ytp-speedmaster-icon';icon.innerHTML = ICONS.speed;
+      pill.append(label, icon);feedback.append(pill);player.append(feedback);
+    }
     const active = CONFIG.classicSeekFeedback && CONFIG.seekStyle !== 'native' &&
-      player.classList.contains('ytp-unified-seek-active') &&
+      unifiedActive &&
       !player.classList.contains('ytp-unified-seek-shrinking') && match &&
       Number(match[2].replace(',', '.')) > 0;
     mark(player, 'unified-feedback', Boolean(active), match?.[1] === '+' ? 'forward' : 'back');
@@ -613,7 +727,9 @@
     mark(player, 'red-progress', CONFIG.redProgress);
     mark(player, 'autoplay', CONFIG.classicAutoplay);
     mark(player, 'gradient', CONFIG.classicBottomGradient);
+    mark(player, 'heatmap', CONFIG.classicHeatmap);
     restoreSeekPreview(player);
+    restoreTooltips(player);
     const bottom = player.querySelector('.ytp-chrome-bottom');
     if (!bottom || !CONFIG.restoreControls) return;
     const left = bottom.querySelector('.ytp-left-controls');
@@ -652,7 +768,7 @@
       if (records.some(r => (r.type === 'attributes' && (r.attributeName !== 'style' || r.target.closest('.ytp-tooltip'))) ||
         (r.type === 'characterData' && r.target.parentElement?.closest('.ytp-seek-overlay-duration,.ytp-unified-seek-text,.ytp-tooltip')) ||
         (r.type === 'childList' && r.target.matches?.('.ytp-seek-overlay-duration,.ytp-unified-seek-text')) ||
-        (r.type === 'childList' && r.target.closest?.('.ytp-tooltip') && !r.target.closest('.oldyt-preview-caption')) ||
+        (r.type === 'childList' && r.target.closest?.('.ytp-tooltip') && !r.target.closest('.oldyt-preview-caption,.oldyt-tooltip-label')) ||
         [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1))) schedule();
     });
     observer.observe(player, { childList:true, characterData:true, subtree:true, attributes:true,

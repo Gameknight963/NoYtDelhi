@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Classic (Pre-2025) Controls
 // @namespace    https://github.com/Gameknight963
-// @version      1.2.0
+// @version      1.3.0
 // @description  Restores the classic player layout and icons using the live DOM, without experiment flags.
 // @match        https://www.youtube.com/*
 // @match        https://www.youtube-nocookie.com/embed/*
@@ -23,6 +23,7 @@
     classicBottomGradient: true, // Dark fade from the bottom of controls
     classicPlaybackFeedback: true, // The thing which appears when you click the screen
     classicSeekFeedback: true, // The thing which appears when you press the arrows
+    hideSeekbarBubble: true, // Hide the newer +5/-5 bubble attached to the seekbar.
     seekStyle: 'arrows', // Options: 'arrows' - classic three-arrow circle, 'native' - current one
     showSeekSeconds: true,
   });
@@ -413,6 +414,26 @@
         display:none!important;
       }
       .html5-video-player[data-oldyt-seek=arrows] .ytp-seek-overlay-arrow {display:none!important;}
+      /* Keep the bubble measurable: YouTube uses its size for native seek timing. */
+      .html5-video-player[data-oldyt-hide-seekbar-bubble] .ytp-unified-seek-wrapper {
+        opacity:0!important;transition:none!important;pointer-events:none!important;
+      }
+      .html5-video-player[data-oldyt-hide-seekbar-bubble].ytp-unified-seek-active .ytp-scrubber-button {
+        background-color:var(--yt-spec-static-brand-red,#f03)!important;
+      }
+      .html5-video-player[data-oldyt-hide-seekbar-bubble][data-oldyt-red-progress].ytp-unified-seek-active .ytp-scrubber-button {
+        background-color:#f00!important;
+      }
+      .html5-video-player .oldyt-unified-seek-overlay {
+        position:absolute;inset:0;z-index:19;pointer-events:none;display:none;direction:ltr;
+      }
+      .html5-video-player[data-oldyt-unified-feedback] .oldyt-unified-seek-overlay {display:block;}
+      .html5-video-player[data-oldyt-unified-feedback=back] .oldyt-unified-seek-overlay .ytp-seek-overlay-animation-back,
+      .html5-video-player[data-oldyt-unified-feedback=forward] .oldyt-unified-seek-overlay .ytp-seek-overlay-animation-forward {opacity:1;}
+      .html5-video-player[data-oldyt-unified-feedback] > .ytp-seek-overlay .ytp-seek-overlay-animation {visibility:hidden!important;}
+      .html5-video-player[data-oldyt-unified-feedback].ytp-unified-seek-hide-controls .ytp-chrome-controls {
+        opacity:1!important;pointer-events:auto!important;
+      }
       .html5-video-player[data-oldyt-seek=arrows] .ytp-seek-overlay-animation {
         width:${seekSize}px!important;height:${seekSize}px!important;box-sizing:border-box!important;
         border-radius:50%!important;background:rgba(0,0,0,${seekOpacity})!important;
@@ -489,6 +510,8 @@
     mark(player, 'playback', CONFIG.classicPlaybackFeedback);
     mark(player, 'seek', CONFIG.classicSeekFeedback, CONFIG.seekStyle === 'native' ? 'native' : 'arrows');
     mark(player, 'seek-seconds', CONFIG.classicSeekFeedback, CONFIG.showSeekSeconds ? 'on' : 'off');
+    mark(player, 'hide-seekbar-bubble', CONFIG.hideSeekbarBubble);
+    restoreUnifiedSeekFeedback(player);
     if (CONFIG.classicPlaybackFeedback) {
       for (const bezel of player.querySelectorAll('.ytp-bezel')) {
         const target = bezel.querySelector('.ytp-bezel-icon');
@@ -535,6 +558,37 @@
         const text = number ? `${number[1]} ${ADVANCED.seekSecondsLabel}` : nativeText;
         if (label.textContent !== text) label.textContent = text;
       }
+    }
+  }
+  function restoreUnifiedSeekFeedback(player) {
+    // Newer players no longer activate .ytp-seek-overlay for keyboard seeks.
+    // Read the native bubble instead; do not intercept keys or write video.currentTime.
+    const nativeText = player.querySelector('.ytp-unified-seek-text')?.textContent.trim() || '';
+    const match = nativeText.match(/^([+\-\u2212])\s*(\d+(?:[.,]\d+)?)$/);
+    const active = CONFIG.classicSeekFeedback && CONFIG.seekStyle !== 'native' &&
+      player.classList.contains('ytp-unified-seek-active') &&
+      !player.classList.contains('ytp-unified-seek-shrinking') && match &&
+      Number(match[2].replace(',', '.')) > 0;
+    mark(player, 'unified-feedback', Boolean(active), match?.[1] === '+' ? 'forward' : 'back');
+    let overlay = player.querySelector(':scope > .oldyt-unified-seek-overlay');
+    if (!active) return;
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.className = 'oldyt-unified-seek-overlay';
+      overlay.setAttribute('aria-hidden', 'true');
+      for (const direction of ['back', 'forward']) {
+        const side = document.createElement('div');
+        side.className = `ytp-seek-overlay-animation ytp-seek-overlay-animation-${direction}`;
+        const duration = document.createElement('div');
+        duration.className = 'ytp-seek-overlay-duration';
+        side.append(duration);
+        overlay.append(side);
+      }
+      player.append(overlay);
+    }
+    for (const side of overlay.children) {
+      const duration = side.querySelector('.ytp-seek-overlay-duration');
+      if (duration.textContent !== nativeText) duration.textContent = nativeText;
     }
   }
   function setIcon(button, key) {
@@ -596,8 +650,8 @@
     const observer = new MutationObserver(records => {
       // Ignore progress/time updates; react to controls being rebuilt or state changing.
       if (records.some(r => (r.type === 'attributes' && (r.attributeName !== 'style' || r.target.closest('.ytp-tooltip'))) ||
-        (r.type === 'characterData' && r.target.parentElement?.closest('.ytp-seek-overlay-duration,.ytp-tooltip')) ||
-        (r.type === 'childList' && r.target.matches?.('.ytp-seek-overlay-duration')) ||
+        (r.type === 'characterData' && r.target.parentElement?.closest('.ytp-seek-overlay-duration,.ytp-unified-seek-text,.ytp-tooltip')) ||
+        (r.type === 'childList' && r.target.matches?.('.ytp-seek-overlay-duration,.ytp-unified-seek-text')) ||
         (r.type === 'childList' && r.target.closest?.('.ytp-tooltip') && !r.target.closest('.oldyt-preview-caption')) ||
         [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1))) schedule();
     });

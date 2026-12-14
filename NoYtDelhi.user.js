@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Classic (Pre-2025) Controls
 // @namespace    https://github.com/Gameknight963
-// @version      1.3.2
+// @version      1.3.3
 // @description  Restores the classic player layout and icons using the live DOM, without experiment flags.
 // @match        https://www.youtube.com/*
 // @match        https://www.youtube-nocookie.com/embed/*
@@ -276,6 +276,13 @@
   (document.head || document.documentElement).append(style);
 
   const players = new Map();
+  function getProgressBar(player) {
+    // Some players keep a hidden secondary/miniplayer bar before the watch controls.
+    // DOM order does not identify which bar is currently driving seek feedback.
+    const main = player.querySelector('.ytp-chrome-bottom .ytp-progress-bar-container');
+    const secondary = player.querySelector(':scope > .ytp-progress-bar-container');
+    return player.classList.contains('ytp-player-minimized') ? secondary || main : main || secondary;
+  }
   function mark(player, name, enabled, value = '') {
     const attr = `data-oldyt-${name}`;
     if (enabled && player.getAttribute(attr) !== value) player.setAttribute(attr, value);
@@ -456,7 +463,7 @@
       const width = Math.max(80, Number(ADVANCED.seekPreviewWidth) || 160) * (player.classList.contains('ytp-big-mode') ? 1.5 : 1);
       const ratio = width / nativeWidth;
       const height = nativeHeight * ratio;
-      const bar = player.querySelector('.ytp-progress-bar-container');
+      const bar = getProgressBar(player);
       const bottom = bar ? parseFloat(getComputedStyle(bar).bottom) : 48;
       const vars = {
         '--oldyt-preview-width': `${width}px`, '--oldyt-preview-height': `${height}px`,
@@ -688,7 +695,7 @@
   function restoreUnifiedSeekFeedback(player) {
     // Newer players no longer activate .ytp-seek-overlay for keyboard seeks.
     // Read the native bubble instead; do not intercept keys or write video.currentTime.
-    const nativeText = player.querySelector('.ytp-unified-seek-text')?.textContent.trim() || '';
+    const nativeText = getProgressBar(player)?.querySelector('.ytp-unified-seek-text')?.textContent.trim() || '';
     const match = nativeText.match(/^([+\-\u2212])\s*(\d+(?:[.,]\d+)?)$/);
     const unifiedActive = player.classList.contains('ytp-unified-seek-active');
     const speed = /^2(?:[.,]0)?\s*[x\u00d7]$/i.test(nativeText);
